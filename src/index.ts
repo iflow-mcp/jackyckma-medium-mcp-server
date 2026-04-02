@@ -172,7 +172,7 @@ class MediumMcpServer {
       async () => {
         try {
           const success = await this.mediumClient.ensureLoggedIn();
-          
+
           return {
             content: [
               {
@@ -199,9 +199,14 @@ class MediumMcpServer {
   // Method to start the server
   async start() {
     try {
-      // Initialize browser client
-      await this.mediumClient.initialize();
-      console.error("🌐 Browser Medium client initialized");
+      // Initialize browser client (optional - tools will initialize on first use)
+      try {
+        await this.mediumClient.initialize();
+        console.error("🌐 Browser Medium client initialized");
+      } catch (browserError: any) {
+        console.error("⚠️ Browser initialization failed (will retry on tool use):", browserError.message);
+        console.error("⚠️ Tools requiring browser will fail until browser is available");
+      }
 
       const transport = new StdioServerTransport();
       await this.server.connect(transport);
@@ -221,7 +226,7 @@ class MediumMcpServer {
 // Main execution
 async function main() {
   const server = new MediumMcpServer();
-  
+
   // Handle graceful shutdown
   process.on('SIGINT', async () => {
     console.error("🛑 Shutting down Medium MCP Server...");
